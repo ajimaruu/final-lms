@@ -1,8 +1,8 @@
-# 🎓 Simple LMS API
+# Simple LMS API
 
 Backend **Learning Management System (LMS)** menggunakan **Django REST Framework** dengan implementasi berbagai teknologi backend modern untuk mendukung autentikasi, manajemen course, background task, caching, logging, serta containerization.
 
-## ✨ Tech Features
+## Tech Features
 
 - PostgreSQL Database
 - Redis Cache
@@ -15,7 +15,7 @@ Backend **Learning Management System (LMS)** menggunakan **Django REST Framework
 
 ---
 
-# 📌 Features
+# Features
 
 ### Authentication
 - ✅ User Registration
@@ -50,13 +50,13 @@ Backend **Learning Management System (LMS)** menggunakan **Django REST Framework
 
 ---
 
-# 🏗 System Architecture
+# System Architecture
 
 ![Architecture](docs/architecture.png)
 
 ---
 
-# ⚙ Tech Stack
+# Tech Stack
 
 | Technology | Description |
 |------------|-------------|
@@ -73,7 +73,7 @@ Backend **Learning Management System (LMS)** menggunakan **Django REST Framework
 
 ---
 
-# 📂 Project Structure
+# Project Structure
 
 ```
 simple-lms/
@@ -91,7 +91,7 @@ simple-lms/
 
 ---
 
-# 🚀 Running Project
+# Running Project
 
 Clone repository
 
@@ -132,7 +132,7 @@ http://localhost:8000
 
 ---
 
-# 🌐 Service URL
+# Service URL
 
 | Service | URL |
 |----------|-----|
@@ -144,7 +144,7 @@ http://localhost:8000
 
 ---
 
-# 📖 API Documentation
+# API Documentation
 
 Swagger UI digunakan untuk menguji seluruh endpoint API secara interaktif.
 
@@ -152,7 +152,7 @@ Swagger UI digunakan untuk menguji seluruh endpoint API secara interaktif.
 
 ---
 
-# 🔐 Authentication
+# Authentication
 
 ## Login Endpoint
 
@@ -183,7 +183,7 @@ Response
 
 ---
 
-# 📚 Course API
+# Course API
 
 ## Get All Courses
 
@@ -210,7 +210,7 @@ Endpoint ini telah mengimplementasikan **Redis Cache** sehingga request berikutn
 
 ---
 
-# 🗄 Django Administration
+# Django Administration
 
 Django Admin digunakan untuk mengelola seluruh data aplikasi seperti:
 
@@ -224,7 +224,7 @@ Django Admin digunakan untuk mengelola seluruh data aplikasi seperti:
 
 ---
 
-# 🐳 Docker
+# Docker
 
 Seluruh aplikasi dijalankan menggunakan Docker Compose sehingga seluruh service dapat berjalan secara terisolasi.
 
@@ -240,10 +240,11 @@ Container yang digunakan:
 - Flower
 
 ![Docker](docs/docker.png)
+![DockerDesktop](docs/docker-desktop.png)
 
 ---
 
-# ⚡ Redis Cache
+# Redis Cache
 
 Redis digunakan sebagai:
 
@@ -266,7 +267,7 @@ Contoh hasil cache
 
 ---
 
-# 🍃 MongoDB Logging
+# MongoDB Logging
 
 MongoDB digunakan untuk menyimpan:
 
@@ -295,7 +296,7 @@ Screenshot
 
 ---
 
-# 📨 RabbitMQ
+# RabbitMQ
 
 RabbitMQ digunakan sebagai Message Broker untuk komunikasi antara Django dan Celery Worker.
 
@@ -305,7 +306,7 @@ Dashboard RabbitMQ
 
 ---
 
-# ⚙ Celery Worker
+# Celery Worker
 
 Background Task yang diimplementasikan:
 
@@ -318,7 +319,7 @@ Seluruh task dijalankan secara asynchronous menggunakan Celery dan RabbitMQ.
 
 ---
 
-# 🌸 Flower Monitoring
+# Flower Monitoring
 
 Flower digunakan untuk melakukan monitoring Celery Worker secara realtime.
 
@@ -332,7 +333,7 @@ Flower digunakan untuk melakukan monitoring Celery Worker secara realtime.
 
 ---
 
-# 🧪 Testing
+# Testing
 
 Menjalankan seluruh unit test
 
@@ -346,7 +347,7 @@ Hasil pengujian
 
 ---
 
-# 📈 Background Tasks
+# Background Tasks
 
 Task yang telah diimplementasikan:
 
@@ -359,7 +360,7 @@ Task dijalankan secara asynchronous menggunakan Celery Worker dengan RabbitMQ se
 
 ---
 
-# 📊 Redis Cache Workflow
+# Redis Cache Workflow
 
 ```
 Client
@@ -389,7 +390,7 @@ Redis Cache
 
 ---
 
-# 📋 MongoDB Logging Workflow
+# MongoDB Logging Workflow
 
 ```
 User Request
@@ -409,7 +410,7 @@ User Request
 
 ---
 
-# 📸 Documentation
+# Documentation
 
 | Screenshot | Description |
 |------------|-------------|
@@ -428,9 +429,10 @@ User Request
 
 ---
 
-# 👨‍💻 Author
+# Author
 
 **Aji Bayu Seno**
+A11.2023.14885
 
 Backend Final Project – Learning Management System (LMS)
 
