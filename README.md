@@ -1,70 +1,130 @@
-# Simple LMS (Django + Docker + PostgreSQL)
+# 🎓 Simple LMS API
 
-imple LMS adalah backend API untuk sistem manajemen pembelajaran yang dibangun dengan Django Ninja. Proyek ini menggunakan arsitektur modern berbasis token (JWT) dan kontrol akses berbasis peran (RBAC), dijalankan sepenuhnya menggunakan Docker.
+Backend **Learning Management System (LMS)** menggunakan **Django REST Framework** dengan implementasi berbagai teknologi backend modern untuk mendukung autentikasi, manajemen course, background task, caching, logging, serta containerization.
+
+## ✨ Tech Features
+
+- PostgreSQL Database
+- Redis Cache
+- MongoDB Logging
+- Celery Worker & Celery Beat
+- RabbitMQ Message Broker
+- Docker & Docker Compose
+- Swagger Documentation (OpenAPI)
+- JWT Authentication
+
 ---
 
-## Fitur Utama
+# 📌 Features
 
-REST API dengan Django Ninja: Framework API yang cepat dan efisien dengan validasi Pydantic.
+### Authentication
+- ✅ User Registration
+- ✅ JWT Login
+- ✅ Current User Profile
+- ✅ Update Profile
 
-JWT Authentication: Keamanan akses menggunakan JSON Web Token (Login & Register).
+### Course Management
+- ✅ List Course
+- ✅ Course Detail
+- ✅ Create Course
+- ✅ Update Course
+- ✅ Delete Course
 
-Role-Based Access Control (RBAC): Pembatasan fitur untuk Admin, Instructor, dan Student menggunakan custom decorators.
+### Enrollment
+- ✅ Enroll Course
+- ✅ My Courses
+- ✅ Lesson Progress
 
-Database PostgreSQL: Penyimpanan data relasional yang persisten dan tangguh.
+### Additional Features
 
-Query Optimization: Mengatasi masalah N+1 Query menggunakan select_related dan prefetch_related.
+- ✅ Redis Cache
+- ✅ MongoDB Activity Logging
+- ✅ Learning Analytics
+- ✅ Celery Background Task
+- ✅ Celery Beat Scheduled Task
+- ✅ RabbitMQ Broker
+- ✅ Flower Monitoring
+- ✅ Swagger API Documentation
+- ✅ Dockerized Deployment
+- ✅ Unit Testing
 
-Interactive Documentation: Swagger UI otomatis tersedia untuk pengujian API secara langsung.
+---
 
-##  Cara Menjalankan Project
+# 🏗 System Architecture
 
-### 1. Clone Repository
+![Architecture](docs/architecture.png)
 
-```bash
-git clone https://github.com/ajimaruu/simple-lms.git
-cd simple-lms
+---
+
+# ⚙ Tech Stack
+
+| Technology | Description |
+|------------|-------------|
+| Django REST Framework | REST API Framework |
+| PostgreSQL | Main Database |
+| Redis | Cache & Celery Result Backend |
+| MongoDB | Activity Logging Database |
+| RabbitMQ | Message Broker |
+| Celery | Background Task |
+| Celery Beat | Scheduled Task |
+| Flower | Celery Monitoring |
+| Docker | Containerization |
+| Swagger (drf-spectacular) | API Documentation |
+
+---
+
+# 📂 Project Structure
+
+```
+simple-lms/
+│
+├── config/
+├── courses/
+├── docs/
+├── Dockerfile
+├── docker-compose.yml
+├── manage.py
+├── requirements.txt
+├── .env.example
+└── README.md
 ```
 
 ---
 
-### 2. Copy Environment File
+# 🚀 Running Project
+
+Clone repository
+
+```bash
+git clone https://github.com/ajimaruu/final-lms.git
+cd final-lms
+```
+
+Copy environment
 
 ```bash
 cp .env.example .env
 ```
 
-Atau di Windows (PowerShell):
-
-```powershell
-copy .env.example .env
-```
-
----
-
-### 3. Build dan Jalankan Container
+Build Docker
 
 ```bash
-docker-compose up -d --build
+docker-compose up --build
 ```
 
----
-
-### 4. Jalankan Migrasi Database
+Migration
 
 ```bash
-# Migrasi tabel
 docker-compose exec web python manage.py migrate
-
-# Load data awal (Admin, Instructor, Student, & Courses)
-docker-compose exec web python manage.py loaddata courses/fixtures/initial_data.json
 ```
 
----
+Create Superuser
 
-### 5. Akses Aplikasi
+```bash
+docker-compose exec web python manage.py createsuperuser
+```
 
-Buka browser:
+Run Server
 
 ```
 http://localhost:8000
@@ -72,131 +132,307 @@ http://localhost:8000
 
 ---
 
-### Dokumentasi API (Swagger)
-Setelah container berjalan, Anda dapat mengakses dokumentasi interaktif di:
-👉 http://localhost:8000/api/docs
+# 🌐 Service URL
 
-Endpoint Utama:
-
-Authentication: /api/auth/register, /api/auth/login, /api/auth/me.
-
-Courses: /api/courses (Public), /api/courses (Instructor/Admin Only).
-
-Enrollments: /api/enrollments, /api/enrollments/my-courses, /api/enrollments/{id}/progress.
-
-## Environment Variables
-
-File `.env` digunakan untuk menyimpan konfigurasi sensitif.
-
-| Variable    | Deskripsi                                 |
-| ----------- | ----------------------------------------- |
-| DEBUG       | Mode development (1/0 Atau True/False)    |
-| SECRET_KEY  | Secret key Django                         |
-| DB_NAME     | Nama database PostgreSQL                  |
-| DB_USER     | Username database                         |
-| DB_PASSWORD | Password database                         |
-| DB_HOST     | Host database (gunakan `db` untuk Docker) |
-| DB_PORT     | Port database (default: 5432)             |
+| Service | URL |
+|----------|-----|
+| Django API | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/api/docs |
+| OpenAPI Schema | http://localhost:8000/api/schema |
+| Flower | http://localhost:5555 |
+| RabbitMQ Management | http://localhost:15672 |
 
 ---
 
-## 🐳 Services (Docker)
+# 📖 API Documentation
 
-Project ini menggunakan 2 service utama:
+Swagger UI digunakan untuk menguji seluruh endpoint API secara interaktif.
 
-* **web** → Django application (port 8000)
-* **db** → PostgreSQL database (port 5432)
+![Swagger](docs/postman-api.png)
 
 ---
 
-## Perintah Penting
+# 🔐 Authentication
+
+## Login Endpoint
+
+```
+POST /api/auth/login
+```
+
+Request Body
+
+```json
+{
+    "username":"aji",
+    "password":"aji123"
+}
+```
+
+Response
+
+```json
+{
+    "access_token":"JWT_TOKEN"
+}
+```
+
+### Login Success
+
+![Login](docs/login-success.png)
+
+---
+
+# 📚 Course API
+
+## Get All Courses
+
+```
+GET /api/courses
+```
+
+Endpoint ini telah mengimplementasikan **Redis Cache** sehingga request berikutnya akan mengambil data dari Redis tanpa mengakses PostgreSQL secara langsung.
+
+### Example Response
+
+```json
+[
+    {
+        "id":1,
+        "title":"Belajar Django"
+    }
+]
+```
+
+### API Documentation
+
+![Course API](docs/course-api.png)
+
+---
+
+# 🗄 Django Administration
+
+Django Admin digunakan untuk mengelola seluruh data aplikasi seperti:
+
+- User
+- Category
+- Course
+- Enrollment
+- Progress
+
+![Admin](docs/django-admin.png)
+
+---
+
+# 🐳 Docker
+
+Seluruh aplikasi dijalankan menggunakan Docker Compose sehingga seluruh service dapat berjalan secara terisolasi.
+
+Container yang digunakan:
+
+- Django
+- PostgreSQL
+- Redis
+- MongoDB
+- RabbitMQ
+- Celery Worker
+- Celery Beat
+- Flower
+
+![Docker](docs/docker.png)
+
+---
+
+# ⚡ Redis Cache
+
+Redis digunakan sebagai:
+
+- Django Cache Backend
+- Celery Result Backend
+
+Testing Redis
 
 ```bash
-# Menjalankan container
-docker-compose up
-
-# Menghentikan container
-docker-compose down
-
-# Migrasi database
-docker-compose exec web python manage.py migrate
-
-# Membuat superuser
-docker-compose exec web python manage.py createsuperuser
+docker-compose exec redis redis-cli
 ```
 
-## Data Models & Django Admin
+```redis
+KEYS *
+```
 
-Aplikasi courses pada project ini memiliki skema database berikut:
+Contoh hasil cache
 
-User: Custom user model dengan tambahan atribut role (Admin, Instructor, Student).
+![Redis](docs/redis.png)
 
-Category: Relasi self-referencing untuk mendukung hierarki kategori (parent).
+---
 
-Course: Berelasi dengan Instructor (User) dan Category.
+# 🍃 MongoDB Logging
 
-Lesson: Berelasi dengan Course, dilengkapi sistem ordering.
+MongoDB digunakan untuk menyimpan:
 
-Enrollment: Dilengkapi UniqueConstraint untuk mencegah duplikasi pendaftaran Student pada Course yang sama.
+- Activity Logs
+- Learning Analytics
 
-Progress: Dilengkapi UniqueConstraint untuk melacak penyelesaian materi.
+Contoh query
 
-Django Admin juga telah dikonfigurasi secara optimal dengan:
+```javascript
+db.activity_logs.find().pretty()
+```
 
-list_display, list_filter, dan search_fields.
+Output
 
-TabularInline untuk menambahkan Lesson secara langsung dari dalam form pembuatan Course.
+```javascript
+{
+    user_id:99,
+    action:"TEST_MANUAL",
+    detail:"Testing koneksi langsung"
+}
+```
 
+Screenshot
 
-## nitial Data Fixtures
-Project ini dilengkapi dengan data dummy awal (Fixtures) untuk mempermudah pengujian. Untuk memuat data ini ke dalam database yang masih kosong, jalankan perintah:
+![MongoDB](docs/mongodb.png)
+
+---
+
+# 📨 RabbitMQ
+
+RabbitMQ digunakan sebagai Message Broker untuk komunikasi antara Django dan Celery Worker.
+
+Dashboard RabbitMQ
+
+![RabbitMQ](docs/rabbit.png)
+
+---
+
+# ⚙ Celery Worker
+
+Background Task yang diimplementasikan:
+
+- Send Enrollment Email
+- Generate Certificate
+- Export Course Report
+- Update Course Statistics
+
+Seluruh task dijalankan secara asynchronous menggunakan Celery dan RabbitMQ.
+
+---
+
+# 🌸 Flower Monitoring
+
+Flower digunakan untuk melakukan monitoring Celery Worker secara realtime.
+
+## Worker
+
+![Flower Worker](docs/flower.png)
+
+## Task Monitoring
+
+![Flower Tasks](docs/flower2.png)
+
+---
+
+# 🧪 Testing
+
+Menjalankan seluruh unit test
+
 ```bash
-docker-compose exec web python manage.py loaddata courses/fixtures/initial_data.json
+docker-compose exec web python manage.py test
 ```
 
+Hasil pengujian
 
-## Query Optimization Demo (N+1 Problem)
-Project ini mengimplementasikan Custom Model Managers menggunakan select_related dan prefetch_related untuk mengatasi masalah inefisiensi N+1 Query Problem pada framework ORM.
+![Testing](docs/test.png)
 
-Untuk menjalankan script pengujian perbandingan jumlah eksekusi query, gunakan perintah:
-```bash
-docker-compose exec web python manage.py demo_query
+---
+
+# 📈 Background Tasks
+
+Task yang telah diimplementasikan:
+
+- Send Enrollment Email
+- Generate Certificate
+- Export Course Report
+- Update Course Statistics
+
+Task dijalankan secara asynchronous menggunakan Celery Worker dengan RabbitMQ sebagai broker.
+
+---
+
+# 📊 Redis Cache Workflow
+
+```
+Client
+   │
+   ▼
+Django REST API
+   │
+   ▼
+Redis Cache
+   │
+   ├──────── Cache Hit
+   │             │
+   │             ▼
+   │      Return Response
+   │
+   └──────── Cache Miss
+                 │
+                 ▼
+            PostgreSQL
+                 │
+                 ▼
+          Save to Redis
+                 │
+                 ▼
+          Return Response
 ```
 
 ---
 
-## Screenshot
-![Django Welcome Page](docs/screenshot.png)
-![Query Demo](docs/query_demo.png)
-![Lms](docs/sc.png)
-
-
----
-
-## Struktur Project
+# 📋 MongoDB Logging Workflow
 
 ```
-simple-lms/
-├── courses/              
-│   ├── fixtures/          # Data dummy JSON
-│   ├── management/        # Custom django commands
-│   ├── api.py             # Routing Django Ninja
-│   ├── auth.py            # Logic JWT Authentication
-│   ├── permissions.py     # Decorators RBAC
-│   ├── schemas.py         # Pydantic Validation
-│   └── models.py          # Database Schema
-├── config/                # Django settings & URL config
-├── docs/                  # Screenshots & Dokumentasi
-├── docker-compose.yml
-└── Dockerfile
+User Request
+      │
+      ▼
+ Django REST API
+      │
+      ▼
+ MongoDB Logging
+      │
+      ▼
+ Activity Logs
+      │
+      ▼
+ Learning Analytics
 ```
 
 ---
 
-## Author
+# 📸 Documentation
 
-Nama: Aji Bayu Seno
+| Screenshot | Description |
+|------------|-------------|
+| architecture.png | System Architecture |
+| docker.png | Docker Containers |
+| postman-api.png | Swagger Documentation |
+| login-success.png | JWT Login |
+| course-api.png | Course API |
+| django-admin.png | Django Administration |
+| flower.png | Celery Worker |
+| flower2.png | Celery Task Monitoring |
+| rabbit.png | RabbitMQ Dashboard |
+| mongodb.png | MongoDB Activity Logging |
+| redis.png | Redis Cache |
+| test.png | Unit Testing |
 
-NIM: A11.2023.14885
+---
 
-Project: Simple LMS
+# 👨‍💻 Author
+
+**Aji Bayu Seno**
+
+Backend Final Project – Learning Management System (LMS)
+
+Repository:
+https://github.com/ajimaruu/final-lms

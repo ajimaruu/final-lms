@@ -14,6 +14,15 @@ from .permissions import is_instructor, is_admin, is_student
 from django.shortcuts import get_object_or_404
 from typing import List
 
+from django.shortcuts import render
+from django.views.decorators.cache import cache_page
+from django_ratelimit.decorators import ratelimit
+from .models import Course
+from django.core.cache import cache
+from .tasks import send_enrollment_email
+from .mongo_utils import log_user_activity
+
+
 api = NinjaAPI(title="Simple LMS API", version="1.0.0", description="API untuk Sistem Manajemen Pembelajaran")
 
 @api.post("/auth/register", response={201: UserSchemaOut}, tags=["Authentication"])
@@ -72,10 +81,17 @@ def update_profile(request, payload: UpdateProfileSchemaIn):
     user.save()
     return user
 
-@api.get("/courses", response=List[CourseSchemaOut], tags=["Courses (Public)"])
-def list_courses(request):
-    """Melihat daftar semua course (Bisa diakses siapa saja)"""
-    return Course.objects.all()
+@api.post("/enrollments", response={201: EnrollmentSchemaOut}, auth=JWTAuth(), tags=["Enrollments"])
+@is_student
+def enroll_course(request, payload: EnrollmentCreateSchemaIn):
+    """Enroll / mendaftar ke sebuah course (Hanya untuk Student)"""
+    course = get_object_or_404(Course, id=payload.course_id)
+    
+    if Enrollment.objects.filter(student=request.auth, course=course).exists():
+        raise HttpError(400, "You are already enrolled in this course")
+        
+    enrollment = Enrollment.objects.create(student=request.auth, course=course)
+    return 201, enrollment
 
 @api.get("/courses/{course_id}", response=CourseSchemaOut, tags=["Courses (Public)"])
 def get_course(request, course_id: int):
@@ -154,4 +170,68 @@ def mark_lesson_complete(request, lesson_id: int):
         progress.is_completed = True
         progress.save()
         
+    # --- MULAI INTEGRASI MONGODB ---
+    log_user_activity(
+        user_id=request.auth.id, 
+        action="COMPLETE_LESSON", 
+        detail=f"Menyelesaikan lesson: {lesson.title} dari course: {lesson.course.title}"
+    )
+    # --- SELESAI INTEGRASI ---
+        
     return {"success": True, "message": "Lesson marked as complete"}
+
+@ratelimit(key='ip', rate='60/m', block=True)
+@cache_page(60 * 15)
+def course_list_view(request):
+    courses = Course.objects.all()
+    return render(request, 'courses/list.html', {'courses': courses})
+
+@ratelimit(key='ip', rate='60/m', block=True)
+@cache_page(60 * 15)
+def course_detail_view(request, pk):
+    course = Course.objects.get(pk=pk)
+    return render(request, 'courses/detail.html', {'course': course})
+
+
+@api.post("/enrollments", response={201: EnrollmentSchemaOut}, auth=JWTAuth(), tags=["Enrollments"])
+@is_student
+def enroll_course(request, payload: EnrollmentCreateSchemaIn):
+    """Enroll / mendaftar ke sebuah course (Hanya untuk Student)"""
+    course = get_object_or_404(Course, id=payload.course_id)
+    
+    if Enrollment.objects.filter(student=request.auth, course=course).exists():
+        raise HttpError(400, "You are already enrolled in this course")
+        
+    enrollment = Enrollment.objects.create(student=request.auth, course=course)
+    
+    # 1. Trigger Celery Task (Gunakan .delay() agar berjalan di background)
+    send_enrollment_email.delay(request.auth.email, course.title)
+    
+    # 2. Trigger MongoDB Logging
+    log_user_activity(
+        user_id=request.auth.id, 
+        action="ENROLL_COURSE", 
+        detail=f"Mendaftar di course: {course.title}"
+    )
+
+    return 201, enrollment
+
+@api.get("/courses", tags=["Courses (Public)"])
+def list_courses(request):
+    """Menampilkan daftar semua course dengan implementasi Redis Cache"""
+    
+    # 1. Cek apakah datanya sudah ada di dalam ingatan Redis
+    cached_courses = cache.get("all_courses_cache")
+    
+    if cached_courses:
+        # Jika ada, langsung kembalikan datanya (Ini yang bikin ngebut!)
+        return cached_courses
+        
+    # 2. Jika Redis kosong, ambil data asli dari PostgreSQL
+    # (Gunakan list() agar data QuerySet diubah menjadi format yang bisa di-cache)
+    courses = list(Course.objects.values("id", "title", "description"))
+    
+    # 3. Simpan data tersebut ke memori Redis selama 15 menit (900 detik)
+    cache.set("all_courses_cache", courses, timeout=900)
+    
+    return courses

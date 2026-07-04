@@ -5,3 +5,9 @@ django-silk==5.0.3
 django-ninja
 pydantic[email]
 PyJWT
+celery
+redis
+pika
+django-redis
+django-ratelimit
+pymongo
