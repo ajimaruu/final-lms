@@ -206,7 +206,7 @@ Endpoint ini telah mengimplementasikan **Redis Cache** sehingga request berikutn
 
 ### API Documentation
 
-![Course API](docs/course-api.png)
+![Course API](docs/courses-api.png)
 
 ---
 
